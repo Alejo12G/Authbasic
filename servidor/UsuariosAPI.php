@@ -45,22 +45,28 @@ class UsuariosAPI {
             }
     
             // Validar que los datos necesarios están presentes
-            if (!isset($datos["nombre_usuario"], $datos["email"], $datos["contrasena"])) {
-                throw new Exception("Datos incompletos: Se requieren nombre_usuario, email y contrasena");
+            if (!isset($datos["nombre"], $datos["email"], $datos["telefono"], $datos["rol"], $datos["contrasena"])) {
+                throw new Exception("Datos incompletos: Se requieren nombre, email, telefono, rol y contrasena");
             }
     
             // Intentar registrar al usuario en la base de datos
-            $registroExitoso = $this->db->registrarUsuario($datos["nombre_usuario"], $datos["email"], $datos["contrasena"]);
+            $registroExitoso = $this->db->registrarUsuario(
+                $datos["nombre"],
+                $datos["email"],
+                $datos["telefono"],
+                $datos["direccion"] ?? null,
+                $datos["rol"],
+                $datos["contrasena"]
+            );
+
             if (!$registroExitoso) {
-                return $this->response(200, "error", "El usuario ya se encuentra registrado");
+                return $this->response(400, "error", "No se pudo registrar el usuario. Es posible que el correo ya esté en uso.");
             }
     
             // Respuesta exitosa
             return $this->response(201, "success", "Usuario registrado");
     
         } catch (Exception $e) {
-            var_dump($e);
-
             // Manejo de errores y respuesta adecuada
            return $this->response(500, "error", $e->getMessage());
         }
@@ -73,13 +79,17 @@ class UsuariosAPI {
             return;
         }
 
-        $id_usuario = $this->db->iniciarSesion($datos->email, $datos->contrasena);
-        if ($id_usuario) {
+        $resultado = $this->db->iniciarSesion($datos->email, $datos->contrasena);
+        
+        if (isset($resultado['id'])) {
             $token = bin2hex(random_bytes(32));
-            $this->db->guardarSesion($id_usuario, $token);
-            $this->response(200, "success", message: ["token" => $token]);
+            $this->db->guardarSesion($resultado['id'], $token);
+            $this->response(200, "success", message: [
+                "token" => $token,
+                "user" => $resultado
+            ]);
         } else {
-            $this->response(401, "error", "Credenciales incorrectas");
+            $this->response(401, "error", $resultado['error'] ?? "Credenciales incorrectas");
         }
     }
 

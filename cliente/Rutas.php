@@ -1,7 +1,7 @@
 <?php
 class Rutas {
 
-    protected $urlBase = "http://localhost/RestApiAuth"; // URL BASE DEL FRONT -> http://localhost:80, http://localhost:81 ,http://localhost:90
+    protected $urlBase = "http://localhost/veterinaria"; // URL BASE DEL FRONT -> http://localhost:80, http://localhost:81 ,http://localhost:90
 
     /**
      * retorna la url base de tu proyecto / aplicación
@@ -35,7 +35,7 @@ class Rutas {
 
     public function getlogoutApiUrl(string $token): string
     {
-        return $this->getUrlApi() .'/UsuariosAPI.php?action=logout&token="'.$token;
+        return $this->getUrlApi() .'/UsuariosAPI.php?action=logout&token=' . $token;
     }
 }
 

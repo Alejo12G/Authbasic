@@ -1,9 +1,9 @@
 <?php
 class Database {
     private $host = "localhost";
-    private $db_name = "agenda";  // Asegúrate de que el nombre es correcto
+    private $db_name = "veterinaria_antioquia";
     private $username = "root";
-    private $password = "henry";  // Verifica si la contraseña es correcta
+    private $password = "1211"; 
     public $conn;
 
     public function getConnection() {
@@ -12,7 +12,11 @@ class Database {
             $this->conn = new PDO("mysql:host=" . $this->host . ";dbname=" . $this->db_name, $this->username, $this->password);
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         } catch (PDOException $exception) {
-            die("Error de conexión: " . $exception->getMessage()); // Mostrar error si la conexión falla
+            // Devolvemos JSON en lugar de usar die() para no romper la comunicación con el cliente
+            header('Content-Type: application/json');
+            http_response_code(500);
+            echo json_encode(["status" => "error", "message" => "Error de BD: " . $exception->getMessage()]);
+            exit;
         }
         return $this->conn;
     }
